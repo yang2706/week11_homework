@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 
 class GroceryForm extends StatefulWidget {
@@ -9,19 +10,32 @@ class GroceryForm extends StatefulWidget {
 
 class _GroceryFormState extends State<GroceryForm> {
   String itenName = "";
-
+  String quantity = "";
+  
   bool get showMessage => itenName.isNotEmpty;
+  bool get quantityInput => quantity.isNotEmpty;
+
   bool get isValueValid => itenName.length >= 5 && itenName.contains("ronan");
 
   String get messageText =>
       isValueValid ? "Valid" : "5 chars min and should contain ronan";
 
   Color get messageColor => isValueValid ? Colors.green : Colors.red;
+  Color get QuantityColor => isQuantityValid ? Colors.green : Colors.red;
 
   // TODO Task 2.1 : add the quantity state + its validation (between 5 and 10)
+  
+  int get quantityConverted => int.tryParse(quantity) ?? 0;
+  String get quantityMessage => isQuantityValid ? "Valid" : "Quantity must be between 5 and 10";
+  bool get isQuantityValid => quantityConverted >= 5 && quantityConverted <= 10;
+  void onQuantityChanged(String newQuantity){
+    setState(() {
+      quantity = newQuantity;
+    });
+  }
 
   // TODO Task 2.2 : add the selected category state
-
+      
   // TODO Task 2.3 : add a getter isFormValid
 
   void onCreate() {
@@ -55,9 +69,17 @@ class _GroceryFormState extends State<GroceryForm> {
           ),
           if (showMessage)
             Text(messageText, style: TextStyle(color: messageColor)),
-
+          
           // TODO Task 2.1 : add the quantity TextField (digits only) + its message
-
+          TextField(
+            decoration: InputDecoration(label: Text("Quantity")),
+            onChanged: onQuantityChanged,
+            keyboardType: TextInputType.number,
+             
+          ),
+          if (quantityInput)
+              Text(quantityMessage, style: TextStyle(color: QuantityColor),),
+          
           // TODO Task 2.2 : add the category DropdownButton
 
           Spacer(),
