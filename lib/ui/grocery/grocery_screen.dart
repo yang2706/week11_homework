@@ -16,22 +16,34 @@ class GroceryScreen extends StatefulWidget {
 }
 
 class _GroceryScreenState extends State<GroceryScreen> {
-  void onCreateGrocery() {
+  void onCreateGrocery() async {
     // TODO Task 1.3 : open the GroceryForm in a modal bottom sheet
-    showModalBottomSheet<void>(
+    final Grocery? grocery = await showModalBottomSheet<Grocery>(
             context: context,
             isScrollControlled: true,
             builder: (BuildContext context) {
               return GroceryForm();
-     }
+     },
     );
 
     // TODO Part 3 : get the created grocery,
     //   add it using the grocery service and refresh the screen
+    if (grocery != null) {
+      widget.groceryService.addGrocery(grocery);
+      setState(() {
+        
+      });
+    }
   }
 
   // TODO Part 4 : create onRemoveGrocery(Grocery grocery)
   //   remove the grocery using the grocery service and refresh the screen
+  void onRemoveGrocery(Grocery grocery) {
+    widget.groceryService.removeGrocery(grocery.id); 
+    setState(() {});
+  }
+  
+  
 
   Widget get content {
     Widget content = const Center(child: Text('No items added yet.'));
@@ -44,7 +56,17 @@ class _GroceryScreenState extends State<GroceryScreen> {
           Grocery grocery = widget.groceryService.groceries[index];
 
           // TODO Part 4 : wrap the tile in a Dismissible to remove it on swipe
-          return GroceryTile(grocery: grocery);
+          return Dismissible(
+            key: ValueKey<Grocery>(grocery),
+            onDismissed: (_) => onRemoveGrocery(grocery),
+            background: Container(
+              color: Colors.red,
+              alignment: Alignment.centerRight,
+              padding: const EdgeInsets.only(right: 16),
+              child: const Icon(Icons.delete, color: Colors.white),
+            ),
+            child: GroceryTile(grocery: grocery),
+          );
         },
       );
     }

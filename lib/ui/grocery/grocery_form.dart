@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
+import '../../models/grocery.dart';
 
 class GroceryForm extends StatefulWidget {
   const GroceryForm({super.key});
@@ -9,6 +11,7 @@ class GroceryForm extends StatefulWidget {
 }
 
 class _GroceryFormState extends State<GroceryForm> {
+  
   String itenName = "";
   String quantity = "";
   
@@ -35,13 +38,30 @@ class _GroceryFormState extends State<GroceryForm> {
   }
 
   // TODO Task 2.2 : add the selected category state
-      
-  // TODO Task 2.3 : add a getter isFormValid
+  
+  String selectedCategory = "";
+
+  void onCategoryChanged(String? newCategory) {
+    setState(() {
+      selectedCategory = newCategory ?? "";
+    });
+  }
+
+    // TODO Task 2.3 : add a getter isFormValid
+  
+  bool get isFormValid => isValueValid && isQuantityValid && selectedCategory.isNotEmpty;
 
   void onCreate() {
     // TODO Task 2.4 :
     //  1 - Create a grocery with the name, quantity and category
     //  2 - Send it back to the GroceryScreen and close the form
+    final newGrocery = Grocery(name: itenName,
+    quantity: quantityConverted,
+    category: GroceryCategory.values.firstWhere(
+      (category) => category.name == selectedCategory,
+    ),
+    );
+    Navigator.pop(context, newGrocery);
   }
 
   void onCancel() {
@@ -81,15 +101,43 @@ class _GroceryFormState extends State<GroceryForm> {
               Text(quantityMessage, style: TextStyle(color: QuantityColor),),
           
           // TODO Task 2.2 : add the category DropdownButton
+          DropdownButton<String>(
+            value: selectedCategory.isEmpty ? null : selectedCategory,
+            hint: const Text("Select a category"),
+            isExpanded: true,
+            items: GroceryCategory.values
+                .map(
+                  (category) => DropdownMenuItem<String>(
+                    value: category.name,
+                    
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 20,
+                          height: 20,
+                          color: category.color,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(category.name),
+                      ],
+                    ),
+                    
+                  ),
+                )
+                .toList(),
+            onChanged: onCategoryChanged,
+          ),
 
           Spacer(),
+          
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               ElevatedButton(onPressed: onCancel, child: Text("Cancel")),
               SizedBox(width: 10),
               // TODO Task 2.3 : disable this button when the form is invalid
-              ElevatedButton(onPressed: onCreate, child: Text("Create")),
+              
+              ElevatedButton(onPressed: isFormValid ? onCreate : null, child: Text("Create")),
             ],
           ),
         ],
